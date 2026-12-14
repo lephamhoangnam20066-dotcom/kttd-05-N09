@@ -1,0 +1,189 @@
+Summary,Work type,Description,Priority,Labels
+"[CauLong][REQ-07] BUG-001: Trang xác nhận đặt sân: tham số court sai định dạng (không phải UUID) làm máy chủ lỗi, hiện trang lỗi chung",Bug,"Mã bug: BUG-001 | Yêu cầu: REQ-07 | Test case: TC-066
+
+Các bước tái hiện:
+1. Đăng nhập tài khoản CUSTOMER (tài khoản test).
+2. Mở trực tiếp /venues/xanh-thanh-xuan/book?court=abc&date=<ngày mai>&start=10:00&dur=60 (hoặc court=1).
+3. So sánh với court=00000000-0000-0000-0000-000000000000.
+
+Kết quả thực tế:
+court=abc / court=1: trang 'Có lỗi khi tải trang … Mã lỗi: <số>'. Panel Issues của Next.js (dev) ghi PrismaClientKnownRequestError tại src/app/(public)/venues/[slug]/book/page.tsx dòng 25: db.court.findFirst({ where: { id: sp.court … } }) với id không phải UUID. Tái hiện 3/3 lần.
+
+Kết quả mong đợi:
+Xử lý giống UUID hợp lệ nhưng không tồn tại: hiện 'Chưa chọn khung giờ' + nút 'Về trang cơ sở' (hoặc 404), không phát sinh lỗi máy chủ.
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-066_Fail.png
+
+Ghi chú: Không lộ dữ liệu; chỉ xảy ra khi tự sửa URL. Gợi ý sửa: kiểm tra tham số court bằng UUID trước khi truy vấn. Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung.",Low,CauLong
+"[CauLong][REQ-06] BUG-002: Lưới lịch cơ sở vẫn hiện ô 'Trống' bấm được cho ngày vượt 30 ngày, nhưng bước đặt từ chối",Bug,"Mã bug: BUG-002 | Yêu cầu: REQ-06 | Test case: TC-046
+
+Các bước tái hiện:
+1. Mở /venues/xanh-ha-dong?date=<hôm nay + 31 ngày>
+2. Quan sát lưới giờ của Sân 1
+3. Bấm một ô 'Trống' (vd 12:00) để sang trang đặt
+
+Kết quả thực tế:
+Lưới hiện toàn bộ ô 'Sân 1, 05:30: Trống, 55k mỗi giờ' ở trạng thái bấm được. Sang trang đặt mới thấy lỗi đỏ 'Chỉ nhận đặt trước tối đa 30 ngày.'. Người dùng bấm ô trống nhưng không đặt được.
+
+Kết quả mong đợi:
+Ô ngoài thời hạn đặt trước tối đa 30 ngày phải bị vô hiệu hóa (hoặc có chú thích ngay trên lưới), không hiện như ô còn đặt được
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-046_Pass.png
+
+Ghi chú: Lỗi trải nghiệm (UX). Máy chủ vẫn chặn đúng nên không mất dữ liệu. Lặp lại 100% (kiểm tra dữ liệu lưới +30/+31/+32 ngày). Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung.",Low,CauLong
+"[CauLong][REQ-17] BUG-003: Trợ lý AI (chế độ demo) báo số sân trống bằng tổng số sân, không khớp lịch thật",Bug,"Mã bug: BUG-003 | Yêu cầu: REQ-17 | Test case: TC-166
+
+Các bước tái hiện:
+1. Mở chat 'Trợ lý' (đã đăng nhập)
+2. Hỏi: 'Tối mai còn sân trống ở Hà Đông không?'
+3. So 'còn N sân trống' với lưới của từng cơ sở ngày mai 19:00–20:00
+
+Kết quả thực tế:
+Trợ lý trả: Đống Đa 'còn 4 sân trống', Xanh Hà Đông 'còn 5 sân trống', Xanh Cầu Giấy 'còn 6 sân trống' (đúng bằng tổng số sân của cơ sở). Lưới thật ngày 09/12 19:00–20:00: Đống Đa 2/4, Hà Đông 1/5, Cầu Giấy 3/6 sân trống (nhiều sân đã Đã đặt).
+
+Kết quả mong đợi:
+Số sân trống trợ lý nêu phải khớp lưới thật (Đống Đa 2, Hà Đông 1, Cầu Giấy 3)
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-166_Fail.png
+
+Ghi chú: Lặp lại 1/1 lần ở câu hỏi đó; đối chiếu với dữ liệu lưới của chính ứng dụng. Có dòng cảnh báo 'giờ trống có thể thay đổi' và bước đặt vẫn kiểm tra đúng nên chỉ ảnh hưởng thông tin. Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung. Chạy lại 13/12: trợ lý báo 4/5/6 sân trống, lưới ngày 14/12 lúc 19:00 còn 1/4/3.",Medium,CauLong
+"[CauLong][REQ-18] BUG-004: Trang Khuyến mãi & điểm: dòng chú thích nói điểm 'chưa đổi được thành giảm giá', nhưng ngay bên dưới có mục đổi điểm lấy mã hoạt động",Bug,"Mã bug: BUG-004 | Yêu cầu: REQ-18 | Test case: TC-168
+
+Các bước tái hiện:
+1. Đăng nhập CUSTOMER có điểm (customer2@sbb.demo, 8.587 điểm).
+2. Mở /account/promotions.
+3. Đọc khung chú thích bên phải ô số điểm.
+4. Bấm 'Đổi 50 điểm' ở mục 'Đổi điểm lấy mã giảm giá'.
+
+Kết quả thực tế:
+Chú thích ghi: 'Điểm hiện chỉ để theo dõi mức độ thân thiết; chưa đổi được thành giảm giá trong bản này.' Nhưng bấm 'Đổi 50 điểm' vẫn trừ 50 điểm (8.587 → 8.537) và cấp mã DIEM-… giảm 10.000đ. Hai nội dung trên cùng trang mâu thuẫn nhau.
+
+Kết quả mong đợi:
+Nội dung hướng dẫn khớp tính năng thực tế (bỏ/sửa câu 'chưa đổi được thành giảm giá').
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-168_Pass.png
+
+Ghi chú: Lỗi nội dung giao diện (copy cũ chưa cập nhật). Chức năng đổi điểm chạy đúng. Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung.",Low,CauLong
+"[CauLong][REQ-16] BUG-005: Admin: các hộp thoại có ô 'Lý do *' (khoá tài khoản, ẩn đánh giá) vẫn chấp nhận khi bỏ trống",Bug,"Mã bug: BUG-005 | Yêu cầu: REQ-16 | Test case: TC-151, TC-157
+
+Các bước tái hiện:
+A. Khoá tài khoản (TC-151):
+1. Đăng nhập admin@sbb.demo, mở Tài khoản, tìm tài khoản test.
+2. Bấm 'Khóa' -> hộp thoại có ô 'Lý do *'.
+3. Không nhập gì, bấm 'Khóa tài khoản'.
+4. Mở Nhật ký hoạt động -> user.suspend -> 'Xem thay đổi'.
+B. Ẩn đánh giá (TC-157):
+1. Mở Kiểm duyệt đánh giá, bấm 'Ẩn đánh giá' trên một đánh giá.
+2. Để trống ô 'Lý do *', bấm xác nhận.
+
+Kết quả thực tế:
+A. Báo 'Đã khóa tài khoản và đăng xuất mọi thiết bị.', nhật ký ghi {reason: '', status: SUSPENDED}.
+B. Báo 'Đã ẩn đánh giá.' dù lý do trống (hộp thoại ghi 'Lý do được ghi vào nhật ký').
+
+Kết quả mong đợi:
+Ô 'Lý do *' bắt buộc phải chặn khi bỏ trống (giống hộp thoại từ chối đơn của chủ sân, vốn báo lỗi khi thiếu lý do); nhật ký phải có lý do khoá.
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-151_Pass_hop-thoai-bo-trong-ly-do.png; TC-151_Pass.png
+
+Ghi chú: Chức năng khoá/ẩn vẫn đúng; lỗi chỉ ở việc không kiểm tra bắt buộc. Cả hai thao tác đã được hoàn tác sau khi test. Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung. Hộp thoại 'Khóa cơ sở' (TC-150) thì có chặn: bỏ trống báo 'Vui lòng nêu lý do khóa cơ sở.', nên kiểm tra không nhất quán giữa các hộp thoại của admin.",Low,CauLong
+[CauLong][REQ-04] BUG-006: Hỗ trợ viên (SUPPORT) mở được /admin/users và thấy nút 'Khóa' dù không có quyền thao tác,Bug,"Mã bug: BUG-006 | Yêu cầu: REQ-04 | Test case: TC-031
+
+Các bước tái hiện:
+1. Đăng nhập support@sbb.demo (menu không có mục 'Tài khoản').
+2. Gõ thẳng /admin/users.
+3. Bấm 'Khóa' ở một dòng, nhập lý do, bấm 'Khóa tài khoản'.
+
+Kết quả thực tế:
+Trang mở bình thường, liệt kê 22 tài khoản (email, số điện thoại, vai trò, lần đăng nhập gần nhất) kèm nút 'Khóa' ở mọi dòng. Khi bấm khóa, máy chủ từ chối với 'Bạn không có quyền quản trị cho thao tác này.'
+
+Kết quả mong đợi:
+Trang đã ẩn khỏi menu của SUPPORT thì mở thẳng cũng phải báo không đủ quyền (như /admin/audit, /admin/settings, /admin/payments), hoặc ít nhất không hiện nút thao tác bị cấm. Tài liệu yêu cầu ghi SUPPORT phụ trách khiếu nại, đánh giá, nội dung.
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-031_Pass.png
+
+Ghi chú: Quyền phía máy chủ vẫn chặn đúng nên không khóa được tài khoản. Có thể là chủ ý (hỗ trợ viên cần tra cứu tài khoản khi xử lý phiếu), cần xác nhận lại với yêu cầu. Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung.",Low,CauLong
+[CauLong][REQ-16] BUG-007: Admin 'Mở khóa' cơ sở đưa về trạng thái 'Đã ẩn' thay vì 'Đang mở' nên cơ sở vẫn không hiện trong tìm kiếm,Bug,"Mã bug: BUG-007 | Yêu cầu: REQ-16 | Test case: TC-150
+
+Các bước tái hiện:
+1. Đăng nhập chủ sân, tạo cơ sở có sân + bảng giá, bấm 'Xuất bản cơ sở' (cơ sở 'Đang mở').
+2. Đăng nhập admin@sbb.demo, mở /admin/venues, bấm 'Khóa' trên cơ sở, nhập lý do, xác nhận -> 'Bị khóa'.
+3. Mở /search?q=<tên cơ sở> -> không còn cơ sở.
+4. Quay lại /admin/venues, bấm 'Mở khóa'.
+5. Xem trạng thái và mở lại /search.
+
+Kết quả thực tế:
+Sau bước 3 tìm kiếm báo '0 cơ sở' (đúng). Sau bước 4 cơ sở chuyển sang 'Đã ẩn', không phải 'Đang mở'; chủ sân phải tự xuất bản lại thì mới hiện công khai. Chủ sân bấm 'Xuất bản cơ sở' thì cơ sở hiện lại ở /search (không cần admin duyệt lại).
+
+Kết quả mong đợi:
+Theo kịch bản test (và cách hiểu thông thường): mở khóa thì cơ sở hiển thị lại như trước khi khóa; hoặc ít nhất giao diện/thông báo cho admin biết cơ sở sẽ ở trạng thái ẩn đến khi chủ sân xuất bản lại.
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-150_Fail_dang-khoa.png; TC-150_Fail.png
+
+Ghi chú: Có thể là chủ ý (an toàn: không tự bật lại công khai), cần xác nhận với yêu cầu; tài liệu hiện có chỉ ghi 'khóa cơ sở' không mô tả mở khóa. Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung.",Low,CauLong
+[CauLong][REQ-08] BUG-008: Đặt vào khung giờ bị chủ sân khóa bảo trì: thông báo lỗi nói 'vừa có người khác đặt' thay vì khung giờ đang bị khóa,Bug,"Mã bug: BUG-008 | Yêu cầu: REQ-08 | Test case: TC-072
+
+Các bước tái hiện:
+1. Chủ sân vào Lịch & khung giờ, khóa Sân 1 ngày <hôm nay + 3 ngày> 14:00–15:00 với lý do bảo trì.
+2. Khách (hoặc chính chủ sân) dán thẳng URL /venues/<slug>/book?court=<id sân 1>&date=<ngày đã khóa>&start=14:00&dur=60.
+3. Bấm 'Xác nhận đặt sân'.
+
+Kết quả thực tế:
+Khung tóm tắt báo đúng 'Khung giờ này đang bị khóa.' nhưng sau khi bấm xác nhận, banner vàng ghi 'Rất tiếc, khung giờ này vừa có người khác đặt. Bạn có thể chọn:' (kèm gợi ý giờ khác). Không có đơn nào được tạo.
+
+Kết quả mong đợi:
+Thông báo phản ánh đúng nguyên nhân: khung giờ đang bị khóa/bảo trì, không phải đã có người đặt.
+
+Môi trường: Local | Ngày phát hiện: 08/12/2026
+
+Bằng chứng: TC-072_Pass.png
+
+Ghi chú: Chức năng chặn đặt vẫn đúng (đơn không được tạo); lỗi chỉ ở nội dung thông báo. Ảnh chụp ngày 13/12/2026 trong thư mục Minhchung.",Low,CauLong
+"[CauLong][REQ-19] BUG-009: Màn hình 375px: sau khi đăng nhập, nút menu bị đẩy ra ngoài và trang cuộn ngang",Bug,"Mã bug: BUG-009 | Yêu cầu: REQ-19 | Test case: TC-183
+
+Các bước tái hiện:
+1. Đăng nhập tài khoản khách
+2. Chọn màn hình 375×812 (DevTools)
+3. Mở trang chủ
+
+Kết quả thực tế:
+Nút 'Mở menu' nằm ngoài màn hình (mép phải 419px), trang cuộn ngang.
+
+Kết quả mong đợi:
+Không cuộn ngang, bấm được nút menu.
+
+Môi trường: Local | Ngày phát hiện: 13/12/2026
+
+Bằng chứng: TC-183_Fail.png
+
+Ghi chú: Chỉ xảy ra khi đã đăng nhập (thanh trên có chuông và ảnh đại diện).",Medium,CauLong
+"[CauLong][REQ-09] BUG-010: Phí nền tảng tính cả tiền dịch vụ thêm, trái quy tắc BR-11",Bug,"Mã bug: BUG-010 | Yêu cầu: REQ-09 | Test case: TC-090
+
+Các bước tái hiện:
+1. Lấy đơn hoàn thành có dịch vụ thêm và mã giảm giá (BK-JYRQ06)
+2. Đối chiếu tiền sân, dịch vụ, giảm giá, phí nền tảng
+
+Kết quả thực tế:
+Phí 30.463đ = 5% của 609.250đ, gồm cả 520.000đ dịch vụ.
+
+Kết quả mong đợi:
+BR-11: tính trên tiền sân sau giảm giá = 5% của 89.250đ = 4.463đ.
+
+Môi trường: Local | Ngày phát hiện: 13/12/2026
+
+Bằng chứng: TC-090_Fail.txt
+
+Ghi chú: Cần hỏi người phát triển quy tắc nào đúng nếu BR-11 đã đổi.",Medium,CauLong

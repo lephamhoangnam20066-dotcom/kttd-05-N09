@@ -1,0 +1,58 @@
+Summary,Work type,Description,Labels
+REQ-01 - Đăng ký tài khoản,Story,"Người dùng tạo tài khoản CUSTOMER bằng họ tên, email, SĐT, mật khẩu; kiểm tra hợp lệ dữ liệu, chặn email trùng, bắt buộc đồng ý điều khoản; dữ liệu nhập không được thực thi như mã.
+
+Nguồn: Ma trận mục 6 #1; README",CauLong
+"REQ-02 - Đăng nhập, đăng xuất và phiên",Story,"Đăng nhập bằng email hoặc SĐT + mật khẩu; thông báo lỗi không tiết lộ tài khoản có tồn tại; cookie phiên HttpOnly + SameSite=Lax; đăng xuất hủy phiên; giới hạn số lần thử đăng nhập; tài khoản bị khóa không đăng nhập được.
+
+Nguồn: Ma trận #1; README (Bảo mật); mục 2",CauLong
+REQ-03 - Quên và đặt lại mật khẩu,Story,"Yêu cầu đặt lại bằng email; thư ghi vào email outbox (không gửi thật); liên kết dùng một lần; không lộ email có tồn tại hay không.
+
+Nguồn: Ma trận #2; README (Email)",CauLong
+REQ-04 - Phân quyền và cô lập dữ liệu,Story,"RBAC theo vai trò (khách, CUSTOMER, OWNER, STAFF, ADMIN/SUPPORT/FINANCE); chủ sân chỉ thấy dữ liệu của mình; khách không xem được đơn của người khác; thông tin liên hệ khách chỉ hiện cho bên có đơn; API ghi kiểm tra Origin.
+
+Nguồn: Mục 2; ma trận #5; BR-24; README (Bảo mật)",CauLong
+REQ-05 - Tìm kiếm và lọc sân,Story,"Tìm theo văn bản (không dấu), lọc theo ngày/giờ/thời lượng trống, giá, khoảng cách; sắp xếp; phân trang; bản đồ; từ khóa bất thường không gây lỗi.
+
+Nguồn: Ma trận #11–13",CauLong
+REQ-06 - Xem cơ sở và lịch trống,Story,"Trang chi tiết cơ sở hiển thị thông tin, bảng giá, đánh giá; lưới lịch trống theo ngày với trạng thái ô rõ ràng; yêu thích; khách vãng lai phải đăng nhập mới đặt.
+
+Nguồn: Ma trận #8, #14, #36; BR-02",CauLong
+REQ-07 - Đặt sân đơn lẻ và kiểm tra hợp lệ thời gian,Story,"Đặt một khung giờ theo bước 30′, thời lượng 60–240′, trong giờ hoạt động, không ở quá khứ, báo trước ≥ 60′ và tối đa 30 ngày; tối đa 3 đơn giữ chỗ cùng lúc.
+
+Nguồn: BR-01, BR-02, BR-03, BR-05; ma trận #15",CauLong
+REQ-08 - Chống đặt trùng,Story,"Một sân tại một thời điểm chỉ thuộc một lượt giữ/đặt/khóa đang hiệu lực (kể cả khi giao diện hiển thị cũ hoặc nhiều người đặt đồng thời); khung giờ liền kề hợp lệ; hủy nhả chỗ ngay.
+
+Nguồn: BR-06, BR-07; mục 5.2",CauLong
+REQ-09 - Tính giá và khuyến mãi,Story,"Giá theo từng đoạn 30′ với quy tắc ưu tiên; snapshot giá khi đặt; mã giảm giá (phạm vi, hạn, tối thiểu, hạn mức, một mã/đơn, không vượt tiền sân); phí nền tảng chốt khi đặt.
+
+Nguồn: BR-08, BR-09, BR-10, BR-11, BR-29",CauLong
+"REQ-10 - Xác nhận đơn, giữ chỗ và hết hạn",Story,"AUTO xác nhận ngay, MANUAL chờ chủ sân (xác nhận/từ chối/quá hạn); đơn chờ giữ chỗ đến hạn rồi hết hạn; máy trạng thái hai trục; lịch sử trạng thái; thông báo.
+
+Nguồn: BR-04, BR-12, BR-13; mục 4",CauLong
+REQ-11 - Thanh toán,Story,"Thanh toán tại sân, chuyển khoản (VERIFYING → PAID), cổng GIẢ LẬP; callback idempotent và kiểm chữ ký; thanh toán muộn sau khi hết hạn; biên lai không phải hóa đơn điện tử.
+
+Nguồn: BR-16 … BR-20; ma trận #21–26",CauLong
+REQ-12 - Hủy đơn và hoàn tiền,Story,"Khách hủy hoàn theo bậc ≥24h: 100%, ≥12h: 50%, còn lại 0%; chủ sân hủy/từ chối hoàn 100%; không hủy đơn đã kết thúc; thao tác trùng chỉ có hiệu lực một lần.
+
+Nguồn: BR-14; ma trận #18, #25",CauLong
+REQ-13 - Đổi giờ và đặt định kỳ,Story,"Khách tự đổi một đơn đã xác nhận sang sân/giờ/ngày khác cùng cơ sở theo điều kiện; đặt định kỳ 2–12 tuần với buổi trùng bị bỏ qua kèm lý do; hủy từng buổi hoặc cả chuỗi.
+
+Nguồn: BR-21 (đổi giờ); mục 9 (#19, #20)",CauLong
+REQ-14 - Vòng đời lượt chơi và việc nền,Story,"Check-in, hoàn thành tự động, đánh dấu vắng mặt sau giờ bắt đầu + 15′, tích điểm thưởng một lần, bộ quét nền (sweeper) có xác thực và idempotent.
+
+Nguồn: BR-15; mục 4; README (việc nền)",CauLong
+"REQ-15 - Quản lý cơ sở, sân và giá của chủ sân",Story,"Tạo cơ sở nháp, thêm sân, đặt giờ/giá, publish theo điều kiện, khóa sân/khung giờ, không xóa cứng dữ liệu có đơn, tạo đơn hộ khách, nhật ký hoạt động.
+
+Nguồn: BR-07, BR-21 (chủ sân), BR-22, BR-23, BR-26; ma trận #7–10",CauLong
+REQ-16 - Quản trị nền tảng,Story,"Duyệt/từ chối chủ sân, khóa cơ sở và tài khoản, xem đơn/thanh toán toàn hệ thống, khuyến mãi nền tảng, báo cáo, email outbox, banner, kiểm duyệt đánh giá, phiếu hỗ trợ.
+
+Nguồn: BR-21 (chủ sân), BR-25, BR-26; ma trận #29, #30, #44, #45",CauLong
+"REQ-17 - Đánh giá, tin nhắn, thông báo và trợ lý AI",Story,"Đánh giá cho đơn hoàn thành trong 30 ngày, mỗi đơn một đánh giá; chủ sân trả lời; tin nhắn hai chiều; thông báo đã đọc/chưa đọc; trợ lý AI chế độ demo chỉ tra cứu.
+
+Nguồn: BR-25; ma trận #32–35, #37",CauLong
+REQ-18 - Điểm thưởng và cộng đồng,Story,"Đổi điểm lấy mã cá nhân; nhóm bạn với mã mời bí mật; trận đấu và lời mời; giải đấu loại trực tiếp với các giới hạn đã chốt.
+
+Nguồn: BR-27, BR-28, BR-29; ma trận #28, #41–43",CauLong
+REQ-19 - Yêu cầu phi chức năng,Story,"Chế độ sáng/tối, tiếng Việt, hiển thị trên điện thoại, truy cập bằng bàn phím, header bảo mật, kiểm tra tệp tải lên, chống CSV injection, múi giờ Việt Nam, trang lỗi.
+
+Nguồn: Ma trận #48, #49; README (Bảo mật, WCAG AA); mục 8",CauLong
