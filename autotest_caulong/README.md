@@ -4,7 +4,7 @@ Mo hinh **Page Object Model**: `pages/` (doi tuong trang), `tests/` (kich ban), 
 
 ## TRANG THAI
 
-Lan chay ngay 13/12/2026 tren ban local (`npm run dev`, du lieu mau): **40 passed, 2 xfailed**.
+Lan chay ngay 13/12/2026 tren ban local (`npm run dev`, du lieu mau): **41 passed, 2 xfailed**.
 2 xfail la BUG-001 (tham so `court` sai dinh dang lam may chu loi); khi bug duoc sua, pytest se bao that bai de nhac go danh dau xfail.
 
 Moi test doi chieu voi file `../BoKiemThu_CauLongThongMinh.xlsx` qua nhan `@pytest.mark.tc`.
