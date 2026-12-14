@@ -1,0 +1,4 @@
+TC-090 — kiểm ngày 13/12/2026 trên database local
+BR-11: phí nền tảng tính trên tiền sân sau giảm giá.
+cột: mã đơn | tiền sân | dịch vụ thêm | giảm giá | tổng | tỷ lệ (bps) | phí nền tảng
+BK-JYRQ06 | 105000 | 520000 | 15750 | 609250 | 500 | 30463

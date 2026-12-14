@@ -1,0 +1,15 @@
+O2 truoc cron: PENDING_PAYMENT | UNPAID | 1 |
+cron: (200, '{"ok":true,"expired":1,"completed":0,"reminded":0,"errors":0,"emails":{"sent":0,"failed":0},"matches":0}')
+O2 sau cron: EXPIRED | UNPAID | 0 |
+O2 luoi sau cron: Sân 2, 09:00: Trống, 80k mỗi giờ (80.000
+O2 callback muon (khung con trong): (200, '{"result":"APPLIED"}')
+O2 sau callback: CONFIRMED | PAID | 1 |
+O2 luoi sau callback: Sân 2, 09:00: Đã đặt
+cron: (200, '{"ok":true,"expired":1,"completed":0,"reminded":0,"errors":0,"emails":{"sent":0,"failed":0},"matches":0}')
+O3 sau cron: EXPIRED | UNPAID | 0 |
+customer2 dat khung O3: BK-D0KXNN PENDING_PAYMENT | UNPAID | 1 |
+O3 callback muon (khung da co nguoi): (200, '{"result":"LATE_REFUNDED"}')
+O3 sau callback: EXPIRED | REFUNDED | 0 | COMPLETED 80000
+don cua customer2: PENDING_PAYMENT | UNPAID | 1 |
+thong bao quan tri: admin@sbb.demo | Thanh toán muộn được hoàn tự động | Đơn BK-VPWSDE: 80.000 ₫ cần đối soát hoàn tiền.
+finance@sbb.demo | Thanh toán muộn được hoàn tự động | Đơn BK-VPWSDE: 80.000 ₫ cần đối soát hoàn tiền.
